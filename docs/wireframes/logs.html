@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntegrationHub — Execution Logs</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-base:#0C0E14; --bg-header:#0F1118; --bg-surface:#141720; --bg-elevated:#1C2030;
+  --bg-form:#1A1E2E; --border:rgba(255,255,255,0.07); --border-subtle:rgba(255,255,255,0.05);
+  --text-primary:#E8EAF0; --text-secondary:#A1A8BC; --text-muted:#636B84; --text-code:#C4CFE8;
+  --color-active:#7C6EE8; --color-active-bg:rgba(124,110,232,0.12);
+  --color-success:#22C55E; --color-success-bg:#0D2818;
+  --color-danger:#EF4444;  --color-danger-bg:#2A0F0F;
+  --color-warning:#F59E0B; --color-warning-bg:#261A06;
+  --color-info:#38BDF8;    --color-info-bg:#06192A;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+  --header-height:42px; --sidebar-width:220px; --radius:4px; --radius-pill:13px;
+}
+body { font-family:var(--font-body); background:var(--bg-base); color:var(--text-primary); height:100vh; overflow:hidden; display:flex; flex-direction:column; font-size:13px; }
+#header { height:var(--header-height); min-height:var(--header-height); display:flex; align-items:center; padding:0 8px; gap:4px; background:var(--bg-header); border-bottom:1px solid var(--border); flex-shrink:0; }
+.header-left { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.header-search { flex:1; max-width:400px; margin:0 auto; display:flex; align-items:center; gap:6px; background:var(--bg-form); border:1px solid var(--border); border-radius:var(--radius); padding:0 10px; height:28px; }
+.header-search input { background:none; border:none; outline:none; color:var(--text-primary); font-size:12px; flex:1; }
+.header-right { display:flex; align-items:center; gap:4px; flex-shrink:0; margin-left:auto; }
+.hbtn { width:30px; height:30px; border-radius:var(--radius); display:flex; align-items:center; justify-content:center; background:transparent; border:none; color:var(--text-secondary); cursor:pointer; flex-shrink:0; }
+.hbtn:hover { background:var(--bg-elevated); color:var(--text-primary); }
+.hbtn svg { width:15px; height:15px; display:block; }
+.hbtn-avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#5547BE,#A99BFF); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; cursor:pointer; flex-shrink:0; }
+.app-logo { display:flex; align-items:center; gap:6px; padding:0 4px; }
+.logo-mark { width:24px; height:24px; border-radius:5px; background:linear-gradient(135deg,var(--color-active),#A99BFF); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.logo-mark svg { width:12px; height:12px; display:block; color:#fff; }
+.app-name { font-size:13px; font-weight:700; letter-spacing:-0.02em; }
+.hdiv { width:1px; height:18px; background:var(--border); margin:0 4px; flex-shrink:0; }
+.header-nav { display:flex; align-items:center; gap:2px; }
+#layout { display:flex; flex:1; overflow:hidden; }
+#menu { width:var(--sidebar-width); min-width:var(--sidebar-width); display:flex; flex-direction:column; background:var(--bg-surface); border-right:1px solid var(--border); }
+.menu-scroll { flex:1; overflow-y:auto; padding:12px 0; }
+.menu-section-label { font-size:10px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; padding:8px 20px 4px; }
+.menu-item { display:flex; align-items:center; gap:8px; padding:8px 20px; color:var(--text-secondary); font-size:13px; cursor:pointer; border-left:2px solid transparent; }
+.menu-item:hover { background:var(--bg-elevated); color:var(--text-primary); }
+.menu-item.active { background:var(--color-active-bg); color:var(--color-active); border-left-color:var(--color-active); font-weight:600; }
+.menu-item svg { width:15px; height:15px; display:block; flex-shrink:0; }
+.menu-divider { height:1px; background:var(--border-subtle); margin:8px 20px; }
+.menu-footer { height:40px; flex-shrink:0; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; padding:0 8px; }
+.menu-footer-btn { flex:1; height:100%; display:flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:none; border-radius:var(--radius); color:var(--text-muted); font-size:11px; cursor:pointer; padding:0 4px; font-family:var(--font-body); }
+.menu-footer-btn:hover { background:var(--bg-elevated); color:var(--color-active); }
+.menu-footer-btn svg { width:14px; height:14px; display:block; flex-shrink:0; }
+#page { flex:1; overflow-y:auto; display:flex; flex-direction:column; margin-right:460px; }
+
+/* Buttons */
+.btn-sm { height:28px; padding:0 10px; font-size:12px; font-weight:500; border-radius:var(--radius); border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:var(--font-body); }
+.btn    { height:32px; padding:0 12px; font-size:13px; font-weight:500; border-radius:var(--radius); border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:var(--font-body); }
+.btn-primary { background:var(--color-active); color:#fff; }
+.btn-stroked { background:transparent; color:var(--text-primary); border:1px solid var(--border); }
+.btn-stroked:hover { background:var(--bg-elevated); }
+.btn-ghost { background:transparent; color:var(--text-secondary); border:none; }
+.btn svg { width:13px; height:13px; display:block; }
+.btn-sm svg { width:12px; height:12px; display:block; }
+
+/* Badge */
+.badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:var(--radius-pill); font-size:11px; font-weight:600; white-space:nowrap; }
+.badge-success { background:var(--color-success-bg); color:var(--color-success); }
+.badge-failed  { background:var(--color-danger-bg);  color:var(--color-danger); }
+.badge-timeout { background:var(--color-warning-bg); color:var(--color-warning); }
+.badge-method-get  { background:var(--color-info-bg);   color:var(--color-info);    padding:2px 6px; font-family:var(--font-mono); font-size:10px; border-radius:var(--radius); }
+.badge-method-post { background:rgba(34,197,94,0.1); color:var(--color-success); padding:2px 6px; font-family:var(--font-mono); font-size:10px; border-radius:var(--radius); }
+.badge-method-put  { background:rgba(245,158,11,0.1);color:var(--color-warning); padding:2px 6px; font-family:var(--font-mono); font-size:10px; border-radius:var(--radius); }
+
+/* Page toolbar */
+.page-toolbar { padding:12px 20px; border-bottom:1px solid var(--border); background:var(--bg-surface); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.toolbar-left { display:flex; align-items:center; gap:8px; }
+.toolbar-title { font-size:15px; font-weight:700; }
+
+/* Tab bar */
+.tab-bar { display:flex; align-items:center; padding:0 20px; background:var(--bg-surface); border-bottom:1px solid var(--border); flex-shrink:0; }
+.tab { padding:10px 16px; font-size:13px; font-weight:500; color:var(--text-muted); cursor:pointer; border-bottom:2px solid transparent; }
+.tab:hover { color:var(--text-primary); }
+.tab.active { color:var(--color-active); border-bottom-color:var(--color-active); font-weight:600; }
+
+/* Filter bar */
+.filter-bar { padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.filter-select { height:28px; padding:0 8px; background:var(--bg-form); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-primary); font-size:12px; outline:none; font-family:var(--font-body); cursor:pointer; }
+.filter-input { height:28px; padding:0 10px; background:var(--bg-form); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-primary); font-size:12px; outline:none; font-family:var(--font-body); width:200px; }
+.filter-sep { width:1px; height:20px; background:var(--border); flex-shrink:0; margin:0 4px; }
+.active-filter { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:var(--radius-pill); background:var(--color-active-bg); color:var(--color-active); font-size:11px; font-weight:500; cursor:pointer; }
+.active-filter:hover { background:rgba(124,110,232,0.2); }
+
+/* Stats strip */
+.stats-strip { padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:32px; background:var(--bg-surface); flex-shrink:0; }
+.stat-item { display:flex; flex-direction:column; gap:2px; }
+.stat-label { font-size:10px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; }
+.stat-value { font-size:18px; font-weight:700; letter-spacing:-0.02em; }
+.stat-success { color:var(--color-success); }
+.stat-danger  { color:var(--color-danger); }
+.stat-muted   { color:var(--text-secondary); }
+
+/* Table */
+.table-wrap { flex:1; overflow-y:auto; }
+table { width:100%; border-collapse:collapse; }
+th { padding:10px 16px; text-align:left; font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; border-bottom:1px solid var(--border); white-space:nowrap; position:sticky; top:0; background:var(--bg-surface); }
+td { padding:10px 16px; font-size:12px; border-bottom:1px solid var(--border-subtle); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--bg-elevated); cursor:pointer; }
+tr.selected td { background:var(--color-active-bg); }
+.status-dot { width:6px; height:6px; border-radius:50%; display:inline-block; flex-shrink:0; }
+.dot-s { background:var(--color-success); }
+.dot-f { background:var(--color-danger); }
+.dot-t { background:var(--color-warning); }
+.td-st { display:flex; align-items:center; gap:6px; }
+.td-url { font-family:var(--font-mono); font-size:11px; color:var(--text-code); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.td-dur { font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); }
+.td-time { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+.td-int { display:flex; align-items:center; gap:6px; font-weight:500; }
+.int-dot { width:8px; height:8px; border-radius:2px; background:var(--color-active-bg); flex-shrink:0; }
+.trigger-badge { font-size:10px; font-weight:600; padding:1px 6px; border-radius:var(--radius-pill); background:var(--bg-elevated); color:var(--text-secondary); }
+.resp-code { font-family:var(--font-mono); font-size:11px; }
+.resp-2xx { color:var(--color-success); }
+.resp-4xx { color:var(--color-danger); }
+.resp-5xx { color:var(--color-warning); }
+
+/* Pagination */
+.pagination { padding:12px 20px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; background:var(--bg-surface); }
+.pag-info { font-size:12px; color:var(--text-muted); }
+.pag-buttons { display:flex; align-items:center; gap:4px; }
+.pag-btn { height:28px; min-width:28px; padding:0 8px; border-radius:var(--radius); border:1px solid var(--border); background:transparent; color:var(--text-secondary); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:var(--font-body); }
+.pag-btn:hover { background:var(--bg-elevated); color:var(--text-primary); }
+.pag-btn.active { background:var(--color-active); color:#fff; border-color:var(--color-active); }
+
+/* Drawer */
+.drawer { position:fixed; top:var(--header-height); right:0; bottom:0; width:460px; background:var(--bg-surface); border-left:1px solid var(--border); display:flex; flex-direction:column; z-index:50; }
+.drawer-head { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.drawer-title { font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.drawer-body { flex:1; overflow-y:auto; }
+.drawer-section { padding:16px; border-bottom:1px solid var(--border); }
+.drawer-section:last-child { border-bottom:none; }
+.drawer-section-title { font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+.code-block { background:var(--bg-base); border:1px solid var(--border); border-radius:var(--radius); padding:12px; font-family:var(--font-mono); font-size:11px; color:var(--text-code); white-space:pre; overflow-x:auto; line-height:1.6; }
+.kv-row { display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; font-size:12px; }
+.kv-key { color:var(--text-muted); min-width:140px; flex-shrink:0; font-size:11px; }
+.kv-val { color:var(--text-primary); font-family:var(--font-mono); font-size:11px; word-break:break-all; }
+.redacted { color:var(--color-danger); opacity:0.7; font-style:italic; }
+.error-block { background:var(--color-danger-bg); border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius); padding:12px; font-family:var(--font-mono); font-size:11px; color:var(--color-danger); line-height:1.6; }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="header-left">
+    <button class="hbtn" title="Menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg></button>
+    <div class="app-logo">
+      <div class="logo-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l3 5H5l3-5zM5 9h6v5H5z"/></svg></div>
+      <span class="app-name">IntegrationHub</span>
+    </div>
+    <div class="hdiv"></div>
+    <nav class="header-nav">
+      <button class="hbtn" title="Dashboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
+      <button class="hbtn" title="Integrations"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4M10 8h4M6 5l-2 3 2 3M10 5l2 3-2 3"/></svg></button>
+      <button class="hbtn" title="Logs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 7h9M2 10h11M2 13h7"/></svg></button>
+    </nav>
+  </div>
+  <div class="header-search">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4"/><path d="M11 11l3 3"/></svg>
+    <input type="text" placeholder="Search integrations, credentials, logs...">
+  </div>
+  <div class="header-right">
+    <button class="hbtn" title="Create new"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button>
+    <div class="hdiv"></div>
+    <button class="hbtn" title="Notifications"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a4 4 0 0 1 4 4v3l1 1v1H3v-1l1-1V6a4 4 0 0 1 4-4zM6.5 13a1.5 1.5 0 0 0 3 0"/></svg></button>
+    <button class="hbtn" title="Settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.3 3.3l1.4 1.4M11.3 11.3l1.4 1.4M3.3 12.7l1.4-1.4M11.3 4.7l1.4-1.4"/></svg></button>
+    <div class="hbtn-avatar">NA</div>
+  </div>
+</header>
+
+<div id="layout">
+  <nav id="menu">
+    <div class="menu-scroll">
+      <div class="menu-section-label">Overview</div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+      <div class="menu-divider"></div>
+      <div class="menu-section-label">Integrations</div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4M10 8h4M6 5l-2 3 2 3M10 5l2 3-2 3"/></svg><span>Integrations</span></div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="7" rx="1"/><path d="M5 6V5a3 3 0 0 1 6 0v1"/></svg><span>Credentials</span></div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3M8 11v3M2 8h3M11 8h3"/><circle cx="8" cy="8" r="2"/></svg><span>Webhooks</span></div>
+      <div class="menu-divider"></div>
+      <div class="menu-section-label">Observability</div>
+      <div class="menu-item active"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 7h9M2 10h11M2 13h7"/></svg><span>Exec Logs</span></div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 6v4M8 10.5v.5"/></svg><span>Audit Trail</span></div>
+    </div>
+    <div class="menu-footer">
+      <button class="menu-footer-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5l-3 2V4a1 1 0 0 1 1-1z"/></svg><span>Chat</span></button>
+      <button class="menu-footer-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 5v3l2 2"/></svg><span>What's New</span></button>
+      <button class="menu-footer-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5 6h6M5 9h4"/></svg><span>Docs</span></button>
+    </div>
+  </nav>
+
+  <main id="page">
+    <!-- Toolbar -->
+    <div class="page-toolbar">
+      <div class="toolbar-left">
+        <span class="toolbar-title">Execution Logs</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn-sm btn-stroked">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M5 8h6M8 12h0"/></svg>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <div class="tab active">Execution Logs</div>
+      <div class="tab">Audit Trail</div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <select class="filter-select">
+        <option>All Integrations</option>
+        <option>Stripe Payment Webhook</option>
+        <option>Google Sheets Sync</option>
+        <option>Slack Notifier</option>
+      </select>
+      <select class="filter-select">
+        <option>All Status</option>
+        <option>Success</option>
+        <option>Failed</option>
+        <option>Timeout</option>
+      </select>
+      <select class="filter-select">
+        <option>Last 24h</option>
+        <option>Last 7d</option>
+        <option>Last 30d</option>
+        <option>Custom range</option>
+      </select>
+      <input class="filter-input" type="text" placeholder="Search URL, error message...">
+      <div class="filter-sep"></div>
+      <span class="active-filter">status: failed ✕</span>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="stats-strip">
+      <div class="stat-item">
+        <span class="stat-label">Total</span>
+        <span class="stat-value stat-muted">2,847</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Success Rate</span>
+        <span class="stat-value stat-success">97.8%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Failed</span>
+        <span class="stat-value stat-danger">63</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Avg Duration</span>
+        <span class="stat-value stat-muted">284ms</span>
+      </div>
+    </div>
+
+    <!-- Log table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Integration</th>
+            <th>Method</th>
+            <th>URL</th>
+            <th>Code</th>
+            <th>Duration</th>
+            <th>Triggered by</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-s"></span><span class="badge badge-success" style="font-size:10px;">success</span></div></td>
+            <td><div class="td-int"><span class="int-dot"></span>Stripe Payment Webhook</div></td>
+            <td><span class="badge-method-post">POST</span></td>
+            <td class="td-url">api.stripe.com/v1/payment_intents</td>
+            <td><span class="resp-code resp-2xx">200</span></td>
+            <td class="td-dur">287ms</td>
+            <td><span class="trigger-badge">webhook</span></td>
+            <td class="td-time">2m ago</td>
+          </tr>
+          <tr class="selected">
+            <td><div class="td-st"><span class="status-dot dot-f"></span><span class="badge badge-failed" style="font-size:10px;">failed</span></div></td>
+            <td><div class="td-int"><span class="int-dot" style="background:rgba(245,158,11,0.2)"></span>Slack Notifier</div></td>
+            <td><span class="badge-method-post">POST</span></td>
+            <td class="td-url">hooks.slack.com/services/T0.../B.../...</td>
+            <td><span class="resp-code resp-4xx">401</span></td>
+            <td class="td-dur">112ms</td>
+            <td><span class="trigger-badge">api</span></td>
+            <td class="td-time">8m ago</td>
+          </tr>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-s"></span><span class="badge badge-success" style="font-size:10px;">success</span></div></td>
+            <td><div class="td-int"><span class="int-dot" style="background:rgba(34,197,94,0.15)"></span>Google Sheets Sync</div></td>
+            <td><span class="badge-method-put">PUT</span></td>
+            <td class="td-url">sheets.googleapis.com/v4/spreadsheets/...</td>
+            <td><span class="resp-code resp-2xx">200</span></td>
+            <td class="td-dur">543ms</td>
+            <td><span class="trigger-badge">webhook</span></td>
+            <td class="td-time">12m ago</td>
+          </tr>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-t"></span><span class="badge badge-timeout" style="font-size:10px;">timeout</span></div></td>
+            <td><div class="td-int"><span class="int-dot"></span>Stripe Payment Webhook</div></td>
+            <td><span class="badge-method-post">POST</span></td>
+            <td class="td-url">api.stripe.com/v1/payment_intents/confirm</td>
+            <td><span class="resp-code" style="color:var(--text-muted);">—</span></td>
+            <td class="td-dur">10,001ms</td>
+            <td><span class="trigger-badge">webhook</span></td>
+            <td class="td-time">23m ago</td>
+          </tr>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-s"></span><span class="badge badge-success" style="font-size:10px;">success</span></div></td>
+            <td><div class="td-int"><span class="int-dot" style="background:rgba(56,189,248,0.15)"></span>GitHub PR Notifier</div></td>
+            <td><span class="badge-method-post">POST</span></td>
+            <td class="td-url">api.github.com/repos/acme/core/statuses/...</td>
+            <td><span class="resp-code resp-2xx">201</span></td>
+            <td class="td-dur">198ms</td>
+            <td><span class="trigger-badge">webhook</span></td>
+            <td class="td-time">31m ago</td>
+          </tr>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-f"></span><span class="badge badge-failed" style="font-size:10px;">failed</span></div></td>
+            <td><div class="td-int"><span class="int-dot" style="background:rgba(34,197,94,0.15)"></span>Google Sheets Sync</div></td>
+            <td><span class="badge-method-put">PUT</span></td>
+            <td class="td-url">sheets.googleapis.com/v4/spreadsheets/...</td>
+            <td><span class="resp-code resp-4xx">403</span></td>
+            <td class="td-dur">267ms</td>
+            <td><span class="trigger-badge">manual</span></td>
+            <td class="td-time">45m ago</td>
+          </tr>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-s"></span><span class="badge badge-success" style="font-size:10px;">success</span></div></td>
+            <td><div class="td-int"><span class="int-dot"></span>Stripe Payment Webhook</div></td>
+            <td><span class="badge-method-get">GET</span></td>
+            <td class="td-url">api.stripe.com/v1/customers/cus_abc123</td>
+            <td><span class="resp-code resp-2xx">200</span></td>
+            <td class="td-dur">141ms</td>
+            <td><span class="trigger-badge">api</span></td>
+            <td class="td-time">1h ago</td>
+          </tr>
+          <tr>
+            <td><div class="td-st"><span class="status-dot dot-f"></span><span class="badge badge-failed" style="font-size:10px;">failed</span></div></td>
+            <td><div class="td-int"><span class="int-dot" style="background:rgba(245,158,11,0.2)"></span>Slack Notifier</div></td>
+            <td><span class="badge-method-post">POST</span></td>
+            <td class="td-url">hooks.slack.com/services/T0.../B.../...</td>
+            <td><span class="resp-code resp-5xx">500</span></td>
+            <td class="td-dur">2,031ms</td>
+            <td><span class="trigger-badge">webhook</span></td>
+            <td class="td-time">2h ago</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <span class="pag-info">Showing 1–50 of 2,847 results</span>
+      <div class="pag-buttons">
+        <button class="pag-btn">←</button>
+        <button class="pag-btn active">1</button>
+        <button class="pag-btn">2</button>
+        <button class="pag-btn">3</button>
+        <span style="font-size:12px;color:var(--text-muted);padding:0 4px;">...</span>
+        <button class="pag-btn">57</button>
+        <button class="pag-btn">→</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Log Detail Drawer -->
+  <div class="drawer">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <span class="status-dot dot-f"></span>
+        Execution · Failed
+        <span class="badge badge-failed" style="font-size:10px;">401</span>
+      </div>
+      <button class="hbtn" title="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-section-title">Summary</div>
+        <div class="kv-row"><span class="kv-key">Integration</span><span class="kv-val">Slack Notifier</span></div>
+        <div class="kv-row"><span class="kv-key">Triggered by</span><span class="kv-val">api · user: nguyen@acme.com</span></div>
+        <div class="kv-row"><span class="kv-key">Duration</span><span class="kv-val">112ms</span></div>
+        <div class="kv-row"><span class="kv-key">Timestamp</span><span class="kv-val">2026-03-23 21:38:14 ICT</span></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Request</div>
+        <div class="kv-row"><span class="kv-key">Method &amp; URL</span><span class="kv-val">POST hooks.slack.com/services/T0.../B.../...</span></div>
+        <div class="kv-row"><span class="kv-key">Authorization</span><span class="kv-val redacted">[REDACTED]</span></div>
+        <div class="kv-row"><span class="kv-key">Content-Type</span><span class="kv-val">application/json</span></div>
+        <div class="code-block">{
+  "text": "Deploy succeeded: core v2.4.1",
+  "channel": "#deployments",
+  "username": "IntegrationHub"
+}</div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Response · 401 Unauthorized</div>
+        <div class="kv-row"><span class="kv-key">Content-Type</span><span class="kv-val">application/json</span></div>
+        <div class="code-block">{
+  "ok": false,
+  "error": "invalid_auth"
+}</div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Error</div>
+        <div class="error-block">HTTP 401: invalid_auth
+Credential "Slack Bot Token" may be expired or revoked.
+→ Check credential status in Credentials vault.
+→ Re-authorize or rotate the token.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

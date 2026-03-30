@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntegrationHub — Integration Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-base:#0C0E14; --bg-header:#0F1118; --bg-surface:#141720; --bg-elevated:#1C2030;
+  --bg-overlay:#242840; --bg-form:#1A1E2E;
+  --border:rgba(255,255,255,0.07); --border-subtle:rgba(255,255,255,0.05);
+  --text-primary:#E8EAF0; --text-secondary:#A1A8BC; --text-muted:#636B84; --text-code:#C4CFE8;
+  --color-active:#7C6EE8; --color-active-bg:rgba(124,110,232,0.12);
+  --color-success:#22C55E; --color-success-bg:#0D2818;
+  --color-danger:#EF4444;  --color-danger-bg:#2A0F0F;
+  --color-warning:#F59E0B; --color-warning-bg:#261A06;
+  --color-info:#38BDF8;    --color-info-bg:#06192A;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+  --header-height:42px; --sidebar-width:220px; --radius:4px; --radius-pill:13px;
+}
+body { font-family:var(--font-body); background:var(--bg-base); color:var(--text-primary); height:100vh; overflow:hidden; display:flex; flex-direction:column; font-size:13px; }
+
+/* Header */
+#header { height:var(--header-height); min-height:var(--header-height); display:flex; align-items:center; padding:0 8px; gap:4px; background:var(--bg-header); border-bottom:1px solid var(--border); flex-shrink:0; }
+.header-left { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.header-search { flex:1; max-width:400px; margin:0 auto; display:flex; align-items:center; gap:6px; background:var(--bg-form); border:1px solid var(--border); border-radius:var(--radius); padding:0 10px; height:28px; }
+.header-search input { background:none; border:none; outline:none; color:var(--text-primary); font-size:12px; flex:1; }
+.header-right { display:flex; align-items:center; gap:4px; flex-shrink:0; margin-left:auto; }
+.hbtn { width:30px; height:30px; border-radius:var(--radius); display:flex; align-items:center; justify-content:center; background:transparent; border:none; color:var(--text-secondary); cursor:pointer; flex-shrink:0; }
+.hbtn:hover { background:var(--bg-elevated); color:var(--text-primary); }
+.hbtn svg { width:15px; height:15px; display:block; }
+.hbtn-avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#5547BE,#A99BFF); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; cursor:pointer; flex-shrink:0; }
+.app-logo { display:flex; align-items:center; gap:6px; padding:0 4px; }
+.logo-mark { width:24px; height:24px; border-radius:5px; background:linear-gradient(135deg,var(--color-active),#A99BFF); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.logo-mark svg { width:12px; height:12px; display:block; color:#fff; }
+.app-name { font-size:13px; font-weight:700; letter-spacing:-0.02em; white-space:nowrap; }
+.hdiv { width:1px; height:18px; background:var(--border); margin:0 4px; flex-shrink:0; }
+.header-nav { display:flex; align-items:center; gap:2px; }
+
+/* Layout */
+#layout { display:flex; flex:1; overflow:hidden; }
+
+/* Sidebar */
+#menu { width:var(--sidebar-width); min-width:var(--sidebar-width); display:flex; flex-direction:column; background:var(--bg-surface); border-right:1px solid var(--border); overflow:hidden; }
+.menu-scroll { flex:1; overflow-y:auto; padding:12px 0; }
+.menu-section-label { font-size:10px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; padding:8px 20px 4px; white-space:nowrap; }
+.menu-item { display:flex; align-items:center; gap:8px; padding:8px 20px; color:var(--text-secondary); font-size:13px; cursor:pointer; border-left:2px solid transparent; white-space:nowrap; }
+.menu-item:hover { background:var(--bg-elevated); color:var(--text-primary); }
+.menu-item.active { background:var(--color-active-bg); color:var(--color-active); border-left-color:var(--color-active); font-weight:600; }
+.menu-item svg { width:15px; height:15px; display:block; flex-shrink:0; }
+.menu-divider { height:1px; background:var(--border-subtle); margin:8px 20px; }
+.menu-footer { height:40px; flex-shrink:0; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; padding:0 8px; }
+.menu-footer-btn { flex:1; height:100%; display:flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:none; border-radius:var(--radius); color:var(--text-muted); font-size:11px; cursor:pointer; white-space:nowrap; padding:0 4px; font-family:var(--font-body); }
+.menu-footer-btn:hover { background:var(--bg-elevated); color:var(--color-active); }
+.menu-footer-btn svg { width:14px; height:14px; display:block; flex-shrink:0; }
+
+/* Page */
+#page { flex:1; overflow-y:auto; display:flex; flex-direction:column; }
+
+/* Buttons */
+.btn-sm { height:28px; padding:0 10px; font-size:12px; font-weight:500; border-radius:var(--radius); border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:var(--font-body); }
+.btn    { height:32px; padding:0 12px; font-size:13px; font-weight:500; border-radius:var(--radius); border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:var(--font-body); }
+.btn-primary { background:var(--color-active); color:#fff; }
+.btn-primary:hover { background:#6B5DD4; }
+.btn-stroked { background:transparent; color:var(--text-primary); border:1px solid var(--border); }
+.btn-stroked:hover { background:var(--bg-elevated); }
+.btn-ghost   { background:transparent; color:var(--text-secondary); border:none; }
+.btn svg { width:13px; height:13px; display:block; }
+.btn-sm svg { width:12px; height:12px; display:block; }
+
+/* Badge */
+.badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:var(--radius-pill); font-size:11px; font-weight:600; white-space:nowrap; }
+.badge-active  { background:var(--color-success-bg); color:var(--color-success); }
+.badge-paused  { background:var(--color-warning-bg); color:var(--color-warning); }
+.badge-error   { background:var(--color-danger-bg);  color:var(--color-danger); }
+.badge-type    { background:var(--color-active-bg);  color:#A99BFF; }
+.badge-method-get  { background:var(--color-info-bg);    color:var(--color-info);    padding:2px 6px; font-family:var(--font-mono); font-size:10px; }
+.badge-method-post { background:rgba(34,197,94,0.1);  color:var(--color-success); padding:2px 6px; font-family:var(--font-mono); font-size:10px; }
+.badge-success { background:var(--color-success-bg); color:var(--color-success); }
+.badge-failed  { background:var(--color-danger-bg);  color:var(--color-danger); }
+.badge-timeout { background:var(--color-warning-bg); color:var(--color-warning); }
+
+/* Page header cover */
+.page-cover { padding:20px 20px 0; border-bottom:1px solid var(--border); }
+.cover-top { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.integration-icon { width:40px; height:40px; border-radius:var(--radius); background:var(--color-active-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.integration-icon svg { width:20px; height:20px; display:block; color:var(--color-active); }
+.cover-info { flex:1; }
+.cover-title { font-size:16px; font-weight:700; letter-spacing:-0.02em; display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.cover-meta  { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:12px; }
+.cover-actions { display:flex; align-items:center; gap:8px; }
+.breadcrumb { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px; margin-bottom:12px; }
+.breadcrumb a { color:var(--text-muted); }
+.breadcrumb-sep { opacity:0.4; }
+.breadcrumb-current { color:var(--text-secondary); }
+
+/* Tabs */
+.tabs { display:flex; align-items:center; gap:0; }
+.tab { padding:10px 16px; font-size:13px; font-weight:500; color:var(--text-muted); cursor:pointer; border-bottom:2px solid transparent; display:flex; align-items:center; gap:6px; }
+.tab:hover { color:var(--text-primary); }
+.tab.active { color:var(--color-active); border-bottom-color:var(--color-active); font-weight:600; }
+.tab svg { width:13px; height:13px; display:block; }
+
+/* Page body */
+.page-body { padding:20px; flex:1; }
+
+/* Stats row */
+.stats-row { display:flex; align-items:stretch; gap:12px; margin-bottom:20px; }
+.stat-card { flex:1; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 20px; }
+.stat-label { font-size:11px; color:var(--text-muted); margin-bottom:4px; }
+.stat-value { font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+.stat-sub   { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.stat-success { color:var(--color-success); }
+.stat-danger  { color:var(--color-danger); }
+
+/* Config panel */
+.config-panel { background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:16px; }
+.panel-head { padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.panel-title { font-size:13px; font-weight:600; }
+.panel-body { padding:16px 20px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.config-row { display:flex; flex-direction:column; gap:4px; }
+.config-label { font-size:11px; color:var(--text-muted); }
+.config-value { font-size:13px; color:var(--text-primary); font-weight:500; }
+.config-value.mono { font-family:var(--font-mono); font-size:12px; color:var(--text-code); }
+
+/* Execution log table */
+.table-wrap { background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.table-head-bar { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+table { width:100%; border-collapse:collapse; }
+th { padding:10px 16px; text-align:left; font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; border-bottom:1px solid var(--border); white-space:nowrap; }
+td { padding:10px 16px; font-size:12px; border-bottom:1px solid var(--border-subtle); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--bg-elevated); cursor:pointer; }
+tr.selected td { background:var(--color-active-bg); }
+.status-dot { width:6px; height:6px; border-radius:50%; display:inline-block; flex-shrink:0; }
+.dot-success { background:var(--color-success); }
+.dot-failed  { background:var(--color-danger); }
+.dot-timeout { background:var(--color-warning); }
+.td-status { display:flex; align-items:center; gap:6px; }
+.td-url  { font-family:var(--font-mono); font-size:11px; color:var(--text-code); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.td-dur  { font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); }
+.td-time { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+.trigger-badge { font-size:10px; font-weight:600; padding:1px 6px; border-radius:var(--radius-pill); background:var(--bg-elevated); color:var(--text-secondary); }
+
+/* Log drawer */
+.drawer { position:fixed; top:var(--header-height); right:0; bottom:0; width:480px; background:var(--bg-surface); border-left:1px solid var(--border); display:flex; flex-direction:column; z-index:50; }
+.drawer-head { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.drawer-title { font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.drawer-body { flex:1; overflow-y:auto; padding:16px; }
+.drawer-section { margin-bottom:16px; }
+.drawer-section-title { font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+.code-block { background:var(--bg-base); border:1px solid var(--border); border-radius:var(--radius); padding:12px; font-family:var(--font-mono); font-size:11px; color:var(--text-code); white-space:pre; overflow-x:auto; line-height:1.6; }
+.key-value { display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; font-size:12px; }
+.kv-key  { color:var(--text-muted); min-width:140px; flex-shrink:0; }
+.kv-val  { color:var(--text-primary); font-family:var(--font-mono); font-size:11px; }
+.redacted { color:var(--color-danger); opacity:0.7; font-style:italic; }
+.error-block { background:var(--color-danger-bg); border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius); padding:12px; font-family:var(--font-mono); font-size:11px; color:var(--color-danger); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header id="header">
+  <div class="header-left">
+    <button class="hbtn" title="Menu">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+    </button>
+    <div class="app-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l3 5H5l3-5zM5 9h6v5H5z"/></svg>
+      </div>
+      <span class="app-name">IntegrationHub</span>
+    </div>
+    <div class="hdiv"></div>
+    <nav class="header-nav">
+      <button class="hbtn" title="Dashboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
+      <button class="hbtn" title="Integrations"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4M10 8h4M6 5l-2 3 2 3M10 5l2 3-2 3"/></svg></button>
+      <button class="hbtn" title="Logs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 7h9M2 10h11M2 13h7"/></svg></button>
+    </nav>
+  </div>
+  <div class="header-search">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4"/><path d="M11 11l3 3"/></svg>
+    <input type="text" placeholder="Search integrations, credentials, logs...">
+  </div>
+  <div class="header-right">
+    <button class="hbtn" title="Create new"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button>
+    <div class="hdiv"></div>
+    <button class="hbtn" title="Notifications"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a4 4 0 0 1 4 4v3l1 1v1H3v-1l1-1V6a4 4 0 0 1 4-4zM6.5 13a1.5 1.5 0 0 0 3 0"/></svg></button>
+    <button class="hbtn" title="Settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.3 3.3l1.4 1.4M11.3 11.3l1.4 1.4M3.3 12.7l1.4-1.4M11.3 4.7l1.4-1.4"/></svg></button>
+    <div class="hbtn-avatar">NA</div>
+  </div>
+</header>
+
+<div id="layout">
+
+  <!-- Sidebar -->
+  <nav id="menu">
+    <div class="menu-scroll">
+      <div class="menu-section-label">Overview</div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+      <div class="menu-divider"></div>
+      <div class="menu-section-label">Integrations</div>
+      <div class="menu-item active"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4M10 8h4M6 5l-2 3 2 3M10 5l2 3-2 3"/></svg><span>Integrations</span></div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="7" rx="1"/><path d="M5 6V5a3 3 0 0 1 6 0v1"/></svg><span>Credentials</span></div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3M8 11v3M2 8h3M11 8h3"/><circle cx="8" cy="8" r="2"/></svg><span>Webhooks</span></div>
+      <div class="menu-divider"></div>
+      <div class="menu-section-label">Observability</div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 7h9M2 10h11M2 13h7"/></svg><span>Exec Logs</span></div>
+      <div class="menu-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 6v4M8 10.5v.5"/></svg><span>Audit Trail</span></div>
+    </div>
+    <div class="menu-footer">
+      <button class="menu-footer-btn" title="Chat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h12a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5l-3 2V4a1 1 0 0 1 1-1z"/></svg><span>Chat</span></button>
+      <button class="menu-footer-btn" title="What's new"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 5v3l2 2"/></svg><span>What's New</span></button>
+      <button class="menu-footer-btn" title="Docs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5 6h6M5 9h4"/></svg><span>Docs</span></button>
+    </div>
+  </nav>
+
+  <!-- Main page (drawer open shifts content left) -->
+  <main id="page" style="margin-right:480px;">
+
+    <!-- Cover -->
+    <div class="page-cover">
+      <div class="breadcrumb">
+        <a href="#">Acme Corp</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="#">Integrations</a>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">Stripe Payment Webhook</span>
+      </div>
+      <div class="cover-top">
+        <div class="integration-icon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4M10 8h4M6 5l-2 3 2 3M10 5l2 3-2 3"/></svg>
+        </div>
+        <div class="cover-info">
+          <div class="cover-title">
+            Stripe Payment Webhook
+            <span class="badge badge-type">rest_api</span>
+            <span class="badge badge-active">active</span>
+          </div>
+          <div class="cover-meta">
+            <span>Credential: Stripe Production API Key</span>
+            <span>·</span>
+            <span>Auth: api_key</span>
+            <span>·</span>
+            <span>Last run: 2 min ago</span>
+          </div>
+        </div>
+        <div class="cover-actions">
+          <button class="btn-sm btn-stroked">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zM9 3V2M7 3V2M5 7h6M5 10h4"/></svg>
+            Edit
+          </button>
+          <button class="btn-sm btn-stroked">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h6M8 11V5"/></svg>
+            Pause
+          </button>
+          <button class="btn-sm btn-primary">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l8 5-8 5V3z" fill="currentColor" stroke="none"/></svg>
+            Execute
+          </button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">Overview</div>
+        <div class="tab">Execution History</div>
+        <div class="tab">Configuration</div>
+        <div class="tab">Transform</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Executions</div>
+          <div class="stat-value">1,284</div>
+          <div class="stat-sub">Last 30 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Success Rate</div>
+          <div class="stat-value stat-success">98.4%</div>
+          <div class="stat-sub">20 failed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Duration</div>
+          <div class="stat-value">312ms</div>
+          <div class="stat-sub">p95: 820ms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Errors (7d)</div>
+          <div class="stat-value stat-danger">3</div>
+          <div class="stat-sub">Last: 2h ago</div>
+        </div>
+      </div>
+
+      <!-- Config summary -->
+      <div class="config-panel">
+        <div class="panel-head">
+          <span class="panel-title">Configuration</span>
+          <button class="btn-sm btn-ghost">Edit</button>
+        </div>
+        <div class="panel-body">
+          <div class="config-row"><span class="config-label">Base URL</span><span class="config-value mono">https://api.stripe.com/v1</span></div>
+          <div class="config-row"><span class="config-label">Auth Method</span><span class="config-value">API Key (Bearer)</span></div>
+          <div class="config-row"><span class="config-label">Credential</span><span class="config-value">Stripe Production API Key</span></div>
+          <div class="config-row"><span class="config-label">Timeout</span><span class="config-value mono">10,000ms</span></div>
+          <div class="config-row"><span class="config-label">Retry Count</span><span class="config-value">3 (exp. backoff)</span></div>
+          <div class="config-row"><span class="config-label">Transform</span><span class="config-value">jq · 2 rules</span></div>
+        </div>
+      </div>
+
+      <!-- Recent executions -->
+      <div class="table-wrap">
+        <div class="table-head-bar">
+          <span style="font-size:13px; font-weight:600;">Recent Executions</span>
+          <button class="btn-sm btn-ghost">View all →</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Method</th>
+              <th>URL</th>
+              <th>Code</th>
+              <th>Duration</th>
+              <th>Triggered by</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="selected">
+              <td><div class="td-status"><span class="status-dot dot-success"></span> success</div></td>
+              <td><span class="badge badge-method-post">POST</span></td>
+              <td class="td-url">/v1/payment_intents</td>
+              <td>200</td>
+              <td class="td-dur">287ms</td>
+              <td><span class="trigger-badge">webhook</span></td>
+              <td class="td-time">2m ago</td>
+            </tr>
+            <tr>
+              <td><div class="td-status"><span class="status-dot dot-success"></span> success</div></td>
+              <td><span class="badge badge-method-get">GET</span></td>
+              <td class="td-url">/v1/customers/cus_abc123</td>
+              <td>200</td>
+              <td class="td-dur">141ms</td>
+              <td><span class="trigger-badge">api</span></td>
+              <td class="td-time">15m ago</td>
+            </tr>
+            <tr>
+              <td><div class="td-status"><span class="status-dot dot-failed"></span> failed</div></td>
+              <td><span class="badge badge-method-post">POST</span></td>
+              <td class="td-url">/v1/refunds</td>
+              <td>422</td>
+              <td class="td-dur">93ms</td>
+              <td><span class="trigger-badge">manual</span></td>
+              <td class="td-time">2h ago</td>
+            </tr>
+            <tr>
+              <td><div class="td-status"><span class="status-dot dot-success"></span> success</div></td>
+              <td><span class="badge badge-method-post">POST</span></td>
+              <td class="td-url">/v1/payment_intents</td>
+              <td>200</td>
+              <td class="td-dur">301ms</td>
+              <td><span class="trigger-badge">webhook</span></td>
+              <td class="td-time">3h ago</td>
+            </tr>
+            <tr>
+              <td><div class="td-status"><span class="status-dot dot-timeout"></span> timeout</div></td>
+              <td><span class="badge badge-method-post">POST</span></td>
+              <td class="td-url">/v1/payment_intents/confirm</td>
+              <td>—</td>
+              <td class="td-dur">10,001ms</td>
+              <td><span class="trigger-badge">webhook</span></td>
+              <td class="td-time">5h ago</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Log Detail Drawer (open for selected row) -->
+  <div class="drawer">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <span class="status-dot dot-success"></span>
+        Execution Detail
+        <span class="badge badge-success" style="font-size:10px;">200 OK</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button class="hbtn" title="Close drawer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-section-title">Request</div>
+        <div class="key-value"><span class="kv-key">Method</span><span class="kv-val">POST</span></div>
+        <div class="key-value"><span class="kv-key">URL</span><span class="kv-val">https://api.stripe.com/v1/payment_intents</span></div>
+        <div class="key-value"><span class="kv-key">Authorization</span><span class="kv-val redacted">[REDACTED]</span></div>
+        <div class="key-value"><span class="kv-key">Content-Type</span><span class="kv-val">application/json</span></div>
+        <div class="key-value"><span class="kv-key">X-Idempotency-Key</span><span class="kv-val">pi_abc_20260323</span></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Request Body</div>
+        <div class="code-block">{
+  "amount": 4999,
+  "currency": "usd",
+  "customer": "cus_abc123",
+  "payment_method": "pm_card_visa",
+  "confirm": true
+}</div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">Response · 200 OK · 287ms</div>
+        <div class="code-block">{
+  "id": "pi_3OxZk2...",
+  "object": "payment_intent",
+  "amount": 4999,
+  "status": "succeeded",
+  "client_secret": "[REDACTED]",
+  "created": 1742730847
+}</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

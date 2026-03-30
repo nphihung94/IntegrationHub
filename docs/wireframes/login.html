@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntegrationHub — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-base:#0C0E14; --bg-surface:#141720; --bg-elevated:#1C2030; --bg-form:#1A1E2E;
+  --border:rgba(255,255,255,0.07);
+  --text-primary:#E8EAF0; --text-secondary:#A1A8BC; --text-muted:#636B84;
+  --color-active:#7C6EE8; --color-danger:#EF4444; --color-danger-bg:#2A0F0F;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
+  --header-height:42px; --radius:4px;
+}
+body { font-family:var(--font-body); background:var(--bg-base); color:var(--text-primary); min-height:100vh; display:flex; flex-direction:column; font-size:13px; }
+.top-bar { height:var(--header-height); display:flex; align-items:center; padding:0 20px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.logo { display:flex; align-items:center; gap:8px; }
+.logo-mark { width:24px; height:24px; border-radius:5px; background:linear-gradient(135deg,var(--color-active),#A99BFF); display:flex; align-items:center; justify-content:center; }
+.logo-mark svg { width:12px; height:12px; display:block; color:#fff; }
+.logo-name { font-size:13px; font-weight:700; letter-spacing:-0.02em; }
+.center-wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px; }
+.auth-card { width:100%; max-width:380px; }
+.auth-title    { font-size:20px; font-weight:700; letter-spacing:-0.02em; margin-bottom:4px; }
+.auth-subtitle { font-size:13px; color:var(--text-muted); margin-bottom:24px; }
+.oauth-row { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.oauth-btn { height:36px; border-radius:var(--radius); border:1px solid var(--border); background:var(--bg-surface); color:var(--text-primary); font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--font-body); }
+.oauth-btn:hover { background:var(--bg-elevated); }
+.oauth-btn svg { width:16px; height:16px; display:block; flex-shrink:0; }
+.divider { display:flex; align-items:center; gap:12px; margin:16px 0; }
+.divider-line { flex:1; height:1px; background:var(--border); }
+.divider-text  { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+.form-row { margin-bottom:12px; }
+.form-label { font-size:11px; font-weight:600; color:var(--text-secondary); margin-bottom:4px; display:block; }
+.form-input { width:100%; height:36px; padding:0 12px; background:var(--bg-form); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-primary); font-size:13px; outline:none; font-family:var(--font-body); }
+.form-input:focus { border-color:var(--color-active); }
+.form-row-inline { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.checkbox-row { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); cursor:pointer; }
+.forgot-link { font-size:12px; color:var(--color-active); cursor:pointer; }
+.btn-submit { width:100%; height:36px; background:var(--color-active); color:#fff; border:none; border-radius:var(--radius); font-size:13px; font-weight:600; cursor:pointer; font-family:var(--font-body); display:flex; align-items:center; justify-content:center; gap:6px; }
+.btn-submit:hover { background:#6B5DD4; }
+.btn-submit svg { width:14px; height:14px; display:block; }
+.auth-footer { margin-top:16px; text-align:center; font-size:12px; color:var(--text-muted); }
+.auth-footer a { color:var(--color-active); }
+.error-banner { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--color-danger-bg); border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius); margin-bottom:16px; font-size:12px; color:var(--color-danger); }
+.error-banner svg { width:14px; height:14px; display:block; flex-shrink:0; }
+.security-note { display:flex; align-items:center; justify-content:center; gap:6px; font-size:11px; color:var(--text-muted); margin-top:20px; }
+.security-note svg { width:12px; height:12px; display:block; }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l3 5H5l3-5zM5 9h6v5H5z"/></svg></div>
+    <span class="logo-name">IntegrationHub</span>
+  </div>
+</div>
+<div class="center-wrap">
+  <div class="auth-card">
+    <div class="auth-title">Sign in to your workspace</div>
+    <div class="auth-subtitle">Acme Corp · acme.integrationhub.io</div>
+    <div class="oauth-row">
+      <button class="oauth-btn">
+        <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Continue with GitHub
+      </button>
+      <button class="oauth-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M23.7 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.59a5.64 5.64 0 0 1-2.44 3.7v3.07h3.95c2.31-2.13 3.6-5.27 3.6-9.01z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.95-3.07c-1.08.72-2.45 1.15-4 1.15-3.07 0-5.67-2.07-6.6-4.86H1.35v3.17A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.31A7.19 7.19 0 0 1 5 12c0-.8.14-1.58.4-2.31V6.52H1.35A12 12 0 0 0 0 12c0 1.93.46 3.76 1.35 5.48l4.05-3.17z"/><path fill="#EA4335" d="M12 4.75c1.73 0 3.28.6 4.5 1.77l3.37-3.37C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.35 6.52l4.05 3.17C6.33 6.82 8.93 4.75 12 4.75z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">or sign in with email</span>
+      <div class="divider-line"></div>
+    </div>
+    <div class="error-banner">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 10.5v.5"/></svg>
+      Invalid email or password. Please try again.
+    </div>
+    <div class="form-row">
+      <label class="form-label">Email address</label>
+      <input class="form-input" type="email" value="nguyen@acme.com">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••••••">
+    </div>
+    <div class="form-row-inline">
+      <label class="checkbox-row"><input type="checkbox" checked> Remember me for 30 days</label>
+      <span class="forgot-link">Forgot password?</span>
+    </div>
+    <button class="btn-submit">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="7" rx="1"/><path d="M5 6V5a3 3 0 0 1 6 0v1"/></svg>
+      Sign In
+    </button>
+    <div class="auth-footer">Don't have an account? <a href="#">Create workspace</a></div>
+    <div class="security-note">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="7" rx="1"/><path d="M5 6V5a3 3 0 0 1 6 0v1"/></svg>
+      Secured · Access tokens expire in 15 min
+    </div>
+  </div>
+</div>
+</body>
+</html>

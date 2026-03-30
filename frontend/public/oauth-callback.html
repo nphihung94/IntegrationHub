@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  window.opener?.postMessage({ code: params.get('code'), state: params.get('state') }, window.location.origin);
+  window.close();
+</script>
+</html>
